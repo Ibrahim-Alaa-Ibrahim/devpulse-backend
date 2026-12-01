@@ -1,114 +1,111 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+﻿# DevPulse Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NestJS API for **DevPulse**, an API webhook inspector and uptime monitor.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+- **Webhook inspector:** create a unique URL, send any HTTP request to it, and every request (method, headers, body, query, IP) is stored and can be listed.
+- **Uptime monitor:** add a website URL and the server checks it periodically, recording whether it is up, the status code, and the response time.
 
-## Description
+The dashboard lives in the companion repo: [devpulse-frontend](https://github.com/Ibrahim-Alaa-Ibrahim/devpulse-frontend).
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tech stack
 
-## Project setup
+- NestJS (TypeScript)
+- PostgreSQL
+- Prisma 7 (with the `@prisma/adapter-pg` driver adapter)
+- Node.js 22
+
+## Getting started
+
+### 1. Install dependencies
 
 ```bash
-$ npm install
+npm install
 ```
 
-## Compile and run the project
+### 2. Start PostgreSQL
+
+Using Docker (choose your own password):
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+docker run --name devpulse-db -e POSTGRES_USER=devpulse -e POSTGRES_PASSWORD=change_me -e POSTGRES_DB=devpulse -p 5432:5432 -d postgres:16
 ```
 
-## Run tests
+### 3. Configure the environment
+
+Copy the example file and put your real connection string in `.env`:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env
 ```
 
-## Deployment
+```env
+DATABASE_URL="postgresql://devpulse:change_me@localhost:5432/devpulse?schema=public"
+```
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+On Windows PowerShell use `Copy-Item .env.example .env`. The `.env` file is git-ignored and must never be committed.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 4. Create the tables and generate the Prisma client
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npx prisma migrate deploy
+npx prisma generate
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The generated client (`src/generated/`) is not committed, so run `prisma generate` after every fresh clone.
 
-## Observability
+### 5. Run the server
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+```bash
+npm run start:dev
+```
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+The API listens on `http://localhost:4000`.
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+## API
 
-## Resources
+### Webhook endpoints
 
-Check out a few resources that may come in handy when working with NestJS:
+| Method | Path | Description |
+|---|---|---|
+| POST | `/endpoints` | Create an endpoint. Body: `{ "name": "..." }` |
+| GET | `/endpoints` | List endpoints |
+| GET | `/endpoints/:id` | Get one endpoint |
+| GET | `/endpoints/:id/logs?limit=50` | Received requests, newest first (max 200) |
+| ANY | `/hooks/:slug` | Receive a webhook (any HTTP method). Unknown slug returns 404 |
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### Uptime monitors
 
-## Support
+| Method | Path | Description |
+|---|---|---|
+| POST | `/monitors` | Create a monitor. Body: `{ "name": "...", "url": "https://...", "intervalSeconds": 60 }` |
+| GET | `/monitors` | List monitors with their latest 20 checks |
+| GET | `/monitors/:id` | Get one monitor |
+| GET | `/monitors/:id/checks?limit=50` | Check history, newest first (max 200) |
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+The minimum check interval is 10 seconds. Only `http` and `https` URLs are accepted.
 
-## Stay in touch
+### Try it
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```bash
+curl -X POST http://localhost:4000/endpoints -H "Content-Type: application/json" -d '{"name":"demo"}'
+curl -X POST http://localhost:4000/hooks/<slug> -H "Content-Type: application/json" -d '{"event":"test"}'
+curl http://localhost:4000/endpoints/<id>/logs
+```
 
-## License
+## How the monitor works
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+A timer runs every 5 seconds, finds active monitors whose last check is older than their interval, requests each URL (10 second timeout), and stores the result in the `MonitorCheck` table. A 2xx response counts as up. Anything else, or no response, counts as down.
+
+## Known limitations
+
+This is a learning project, not production software.
+
+- No authentication: anyone who can reach the API can create endpoints and monitors.
+- The server requests any URL a user submits (SSRF risk). Do not expose it publicly without restricting targets.
+- No data retention: logs and checks grow forever.
+- No request size limits beyond the framework defaults.
+- No delete or edit operations for endpoints and monitors.
+- No automated tests for the features yet.
+
+## Project structure
+

@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model WebhookEndpoint {
+  id        String       @id @default(uuid())
+  name      String
+  slug      String       @unique
+  createdAt DateTime     @default(now())
+  logs      WebhookLog[]
+}
+
+model WebhookLog {
+  id         String          @id @default(uuid())
+  method     String
+  headers    Json
+  body       Json?
+  query      Json?
+  ip         String?
+  receivedAt DateTime        @default(now())
+  endpointId String
+  endpoint   WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+
+  @@index([endpointId])
+}
+model Monitor {
+  id              String         @id @default(uuid())
+  name            String
+  url             String
+  intervalSeconds Int            @default(60)
+  isActive        Boolean        @default(true)
+  createdAt       DateTime       @default(now())
+  checks          MonitorCheck[]
+}
+
+model MonitorCheck {
+  id         String   @id @default(uuid())
+  monitorId  String
+  monitor    Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  isUp       Boolean
+  statusCode Int?
+  responseMs Int
+  error      String?
+  checkedAt  DateTime @default(now())
+
+  @@index([monitorId, checkedAt])
+}

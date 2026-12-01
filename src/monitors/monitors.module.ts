@@ -1,0 +1,10 @@
+﻿import { Module } from '@nestjs/common';
+import { MonitorsController } from './monitors.controller';
+import { MonitorsService } from './monitors.service';
+import { MonitorCheckerService } from './monitor-checker.service';
+
+@Module({
+  controllers: [MonitorsController],
+  providers: [MonitorsService, MonitorCheckerService],
+})
+export class MonitorsModule {}
